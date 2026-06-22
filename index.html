@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>舒尔特方格 · 专注力挑战</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(145deg, #1a2639, #2a3b4f);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ----- 容器通用 ----- */
+        .container {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(8px);
+            padding: 30px 40px 40px 40px;
+            border-radius: 48px;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.6),
+                inset 0 1px 2px rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            max-width: 600px;
+            width: 100%;
+            display: none;
+        }
+        .container.active {
+            display: block;
+        }
+
+        /* ----- 主页样式 ----- */
+        #mainContainer {
+            text-align: center;
+        }
+        #mainContainer h1 {
+            color: #e8edf5;
+            font-weight: 300;
+            font-size: 28px;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        #mainContainer .subtitle {
+            color: #8899aa;
+            font-size: 16px;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+        .main-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+        }
+        .main-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #e8edf5;
+            font-size: 18px;
+            font-weight: 500;
+            padding: 14px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            width: 200px;
+            backdrop-filter: blur(4px);
+            letter-spacing: 1px;
+        }
+        .main-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: scale(1.03);
+        }
+        .main-btn:active {
+            transform: scale(0.97);
+        }
+        .main-btn-primary {
+            background: rgba(70, 130, 200, 0.3);
+            border-color: rgba(70, 130, 200, 0.4);
+        }
+        .main-btn-primary:hover {
+            background: rgba(70, 130, 200, 0.5);
+            border-color: rgba(70, 130, 200, 0.6);
+        }
+
+        /* ----- 游戏页样式（沿用原有，微调） ----- */
+        #gameContainer .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        #gameContainer .game-header h2 {
+            text-align: center;
+            color: #e8edf5;
+            font-weight: 400;
+            letter-spacing: 2px;
+            font-size: 22px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            margin: 0;
+        }
+        .back-home-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #c8d6e5;
+            font-size: 14px;
+            padding: 6px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(4px);
+        }
+        .back-home-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* 年龄选择等样式沿用原有，无变化 */
+        .age-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 12px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .age-selector label {
+            color: #c8d6e5;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 30px;
+            transition: all 0.2s ease;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid transparent;
+        }
+        .age-selector label:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .age-selector input[type="radio"] {
+            accent-color: #ffd78a;
+            width: 14px;
+            height: 14px;
+            margin-right: 2px;
+            cursor: pointer;
+        }
+        .age-selector label.active-option {
+            background: rgba(255, 215, 138, 0.15);
+            border-color: #ffd78a;
+            color: #ffd78a;
+        }
+        .age-selector label.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            cursor: default;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 40px;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .info-item {
+            color: #c8d6e5;
+            font-size: 16px;
+            letter-spacing: 0.3px;
+        }
+        .info-item span {
+            color: #f0f4fc;
+            font-weight: 600;
+            font-size: 20px;
+            margin-left: 6px;
+        }
+        .info-item .next-number {
+            color: #ffd78a;
+            font-size: 24px;
+            font-weight: 700;
+            min-width: 30px;
+            display: inline-block;
+            text-align: center;
+        }
+        .timer {
+            font-family: 'Courier New', monospace;
+            font-size: 22px;
+            font-weight: 600;
+            color: #b0e0e6;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 14px;
+            border-radius: 30px;
+            letter-spacing: 1px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            border-radius: 28px;
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .cell {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(165deg, #2e4057, #1d2c3e);
+            border-radius: 16px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #f0f4fc;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 6px 0 #0f171f,
+                0 8px 16px rgba(0, 0, 0, 0.4),
+                inset 0 -2px 0 rgba(255, 255, 255, 0.06);
+            transition: all 0.15s ease;
+            user-select: none;
+            cursor: default;
+            position: relative;
+        }
+        .cell.placeholder {
+            color: #556b7f;
+            font-weight: 300;
+            font-size: 20px;
+        }
+        .cell.click-flash {
+            background: #6abf8a !important;
+            box-shadow: 0 0 20px #6abf8a !important;
+            transition: all 0.1s ease;
+        }
+        .cell.inactive {
+            cursor: default;
+            opacity: 0.7;
+        }
+        .cell:not(.inactive):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #0f171f,
+                0 14px 28px rgba(0, 0, 0, 0.5),
+                inset 0 -2px 0 rgba(255, 255, 255, 0.1);
+            background: linear-gradient(165deg, #3a4f68, #233545);
+        }
+
+        .footer {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e8edf5;
+            font-size: 16px;
+            font-weight: 500;
+            padding: 12px 36px;
+            border-radius: 40px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: all 0.25s ease;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            min-width: 140px;
+        }
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: scale(1.02);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-primary {
+            background: rgba(70, 130, 200, 0.25);
+            border-color: rgba(70, 130, 200, 0.3);
+        }
+        .btn-primary:hover {
+            background: rgba(70, 130, 200, 0.4);
+            border-color: rgba(70, 130, 200, 0.5);
+        }
+
+        /* ----- 通用弹窗 (介绍和成绩共用) ----- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-box {
+            background: linear-gradient(145deg, #2a3b4f, #1a2639);
+            border-radius: 40px;
+            padding: 40px 48px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #f5d742;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+        .modal-body {
+            color: #c8d6e5;
+            font-size: 16px;
+            line-height: 1.8;
+            text-align: left;
+            margin: 16px 0 24px;
+        }
+        .modal-body strong {
+            color: #ffd78a;
+        }
+        .modal-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #e8edf5;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 12px 48px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .modal-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: scale(1.02);
+        }
+
+        /* 成绩弹窗特殊样式（保留原样式） */
+        .modal-time {
+            font-size: 36px;
+            font-weight: 700;
+            color: #b0e0e6;
+            font-family: 'Courier New', monospace;
+            margin: 4px 0 12px;
+        }
+        .modal-desc {
+            font-size: 18px;
+            font-weight: 500;
+            color: #e8edf5;
+            line-height: 1.6;
+            margin: 12px 0 24px;
+            padding: 12px 0;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .modal-desc .highlight {
+            color: #ffd78a;
+            font-weight: 700;
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                padding: 20px 16px 30px 16px;
+                border-radius: 32px;
+            }
+            .grid {
+                gap: 8px;
+                padding: 8px;
+            }
+            .cell {
+                font-size: 20px;
+                border-radius: 12px;
+                box-shadow: 0 4px 0 #0f171f, 0 6px 12px rgba(0, 0, 0, 0.4);
+            }
+            .cell:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 6px 0 #0f171f, 0 10px 20px rgba(0, 0, 0, 0.5);
+            }
+            .info {
+                flex-wrap: wrap;
+                gap: 6px;
+                justify-content: center;
+                padding: 8px 14px;
+            }
+            .info-item { font-size: 14px; }
+            .timer { font-size: 18px; padding: 0 10px; }
+            h2 { font-size: 18px; margin-bottom: 10px; }
+            .btn { font-size: 14px; padding: 10px 24px; min-width: 120px; }
+            .age-selector label { font-size: 12px; padding: 2px 10px; }
+            .modal-box { padding: 30px 24px; }
+            .modal-title { font-size: 24px; }
+            .modal-time { font-size: 30px; }
+            .modal-desc { font-size: 16px; }
+            #mainContainer h1 { font-size: 24px; }
+            .main-btn { width: 160px; font-size: 16px; }
+            .back-home-btn { font-size: 12px; padding: 4px 12px; }
+        }
+
+        @media (max-width: 400px) {
+            .grid {
+                gap: 6px;
+                padding: 6px;
+            }
+            .cell {
+                font-size: 16px;
+                border-radius: 10px;
+                box-shadow: 0 3px 0 #0f171f, 0 4px 10px rgba(0, 0, 0, 0.4);
+            }
+            .age-selector { gap: 4px; }
+            .age-selector label { font-size: 11px; padding: 2px 6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 主页 -->
+    <div class="container active" id="mainContainer">
+        <h1>✦ 舒尔特方格 ✦</h1>
+        <p class="subtitle">专注力 · 视觉搜索 · 反应速度</p>
+        <div class="main-buttons">
+            <button class="main-btn main-btn-primary" id="goGameBtn">▶ 开始游戏</button>
+            <button class="main-btn" id="showIntroBtn">📖 游戏介绍</button>
+        </div>
+    </div>
+
+    <!-- 游戏页 -->
+    <div class="container" id="gameContainer">
+        <div class="game-header">
+            <h2>✦ 舒尔特方格 ✦</h2>
+            <button class="back-home-btn" id="backHomeBtn">↩ 返回主页</button>
+        </div>
+
+        <div class="age-selector" id="ageSelector">
+            <label class="active-option">
+                <input type="radio" name="ageGroup" value="child" checked /> 12岁以下
+            </label>
+            <label>
+                <input type="radio" name="ageGroup" value="teen" /> 12-18岁
+            </label>
+            <label>
+                <input type="radio" name="ageGroup" value="adult" /> 18岁以上
+            </label>
+        </div>
+
+        <div class="info">
+            <div class="info-item">
+                ⏱️ <span class="timer" id="timerDisplay">00.0</span><span style="font-size:14px; margin-left:2px;">s</span>
+            </div>
+            <div class="info-item">
+                下一个 <span class="next-number" id="nextNumber">—</span>
+            </div>
+        </div>
+
+        <div class="grid" id="grid"></div>
+
+        <div class="footer">
+            <button class="btn btn-primary" id="startBtn">▶ 开始游戏</button>
+            <button class="btn" id="backHomeBtn2" style="background:rgba(255,255,255,0.04);">↩ 返回主页</button>
+        </div>
+    </div>
+
+    <!-- 介绍弹窗 -->
+    <div class="modal-overlay" id="introModal">
+        <div class="modal-box">
+            <div class="modal-title">📖 舒尔特方格</div>
+            <div class="modal-body">
+                <p><strong>什么是舒尔特方格？</strong></p>
+                <p>舒尔特方格（Schulte Grid）是一种经典的专注力与视觉搜索训练工具，广泛用于飞行员、航天员的注意力训练。</p>
+                <br />
+                <p><strong>玩法：</strong></p>
+                <p>在 5×5 的方格中，数字 1～25 随机排列。你需要<strong>按顺序从 1 点击到 25</strong>，点击正确的数字会闪烁绿色，点错则无反应。</p>
+                <br />
+                <p><strong>计时与评价：</strong></p>
+                <p>从点击“开始游戏”起计时，完成所有数字后停止。系统会根据你的年龄和用时给出<strong>等级评价</strong>（从“夯爆了”到“拉完了”），并随机匹配对应的高校标签，让训练更有趣味性。</p>
+                <br />
+                <p style="color:#8899aa; font-size:14px;">💡 提示：眼睛距屏幕约 30-35 厘米，视线聚焦中心，用余光搜索数字，效果更佳。</p>
+            </div>
+            <button class="modal-btn" id="introConfirm">我知道了</button>
+        </div>
+    </div>
+
+    <!-- 成绩弹窗（原有的，保留不变） -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-box">
+            <div class="modal-title" id="modalTitle">🏁 挑战完成</div>
+            <div class="modal-time" id="modalTime">--.-</div>
+            <div style="color:#8899aa; font-size:14px; margin-top:-4px;">秒</div>
+            <div class="modal-desc" id="modalDesc">你的专注力水平：</div>
+            <button class="modal-btn" id="modalConfirm">确认</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- DOM 引用 ----------
+            const mainContainer = document.getElementById('mainContainer');
+            const gameContainer = document.getElementById('gameContainer');
+            const goGameBtn = document.getElementById('goGameBtn');
+            const showIntroBtn = document.getElementById('showIntroBtn');
+            const backHomeBtn = document.getElementById('backHomeBtn');
+            const backHomeBtn2 = document.getElementById('backHomeBtn2');
+            const introModal = document.getElementById('introModal');
+            const introConfirm = document.getElementById('introConfirm');
+
+            const gridEl = document.getElementById('grid');
+            const timerDisplay = document.getElementById('timerDisplay');
+            const nextNumberEl = document.getElementById('nextNumber');
+            const startBtn = document.getElementById('startBtn');
+            const ageSelector = document.getElementById('ageSelector');
+            const ageRadios = document.querySelectorAll('input[name="ageGroup"]');
+
+            const modalOverlay = document.getElementById('resultModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalTime = document.getElementById('modalTime');
+            const modalDesc = document.getElementById('modalDesc');
+            const modalConfirm = document.getElementById('modalConfirm');
+
+            // ---------- 学校数据（不变） ----------
+            const tsinghuaPeking = ['清华大学', '北京大学'];
+            const huaWu = ['复旦大学', '上海交通大学', '浙江大学', '中国科学技术大学', '南京大学'];
+            const all985 = [
+                '北京大学', '清华大学', '复旦大学', '上海交通大学', '浙江大学',
+                '中国科学技术大学', '南京大学', '西安交通大学', '哈尔滨工业大学',
+                '武汉大学', '华中科技大学', '中山大学', '四川大学', '南开大学',
+                '天津大学', '山东大学', '东南大学', '吉林大学', '厦门大学',
+                '同济大学', '北京师范大学', '国防科技大学', '中国人民大学',
+                '兰州大学', '西北工业大学', '东北大学', '大连理工大学',
+                '中国农业大学', '电子科技大学', '西北农林科技大学',
+                '中央民族大学', '湖南大学', '中南大学', '重庆大学',
+                '华南理工大学', '北京航空航天大学', '北京理工大学',
+                '华东师范大学'
+            ];
+            const other211 = [
+                '北京邮电大学', '北京交通大学', '北京科技大学', '北京化工大学',
+                '北京工业大学', '北京林业大学', '对外经济贸易大学', '中央财经大学',
+                '中国政法大学', '华北电力大学', '中国地质大学（武汉）',
+                '中国石油大学（华东）', '中国矿业大学', '河海大学', '江南大学',
+                '南京航空航天大学', '南京理工大学', '苏州大学', '上海财经大学',
+                '华东理工大学', '东华大学', '上海大学', '合肥工业大学',
+                '安徽大学', '福州大学', '南昌大学', '郑州大学',
+                '武汉理工大学', '华中师范大学', '中南财经政法大学',
+                '湖南师范大学', '暨南大学', '华南师范大学', '西南交通大学',
+                '西南财经大学', '四川农业大学', '东北师范大学', '哈尔滨工程大学',
+                '南京农业大学', '南京师范大学', '中国药科大学', '北京中医药大学'
+            ];
+            const excludeTop = new Set([...tsinghuaPeking, ...huaWu]);
+            const other985 = all985.filter(name => !excludeTop.has(name));
+            function randomPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+            // ---------- 游戏状态 ----------
+            let gameActive = false;
+            let currentNumber = 1;
+            let startTime = null;
+            let timerInterval = null;
+            let elapsedSeconds = 0;
+            let numbersArray = [];
+            let isFinished = false;
+            let cellElements = [];
+            let selectedAge = 'adult';
+
+            // ---------- 工具函数 ----------
+            function createNumberArray() { return Array.from({ length: 25 }, (_, i) => i + 1); }
+            function shuffleArray(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+            function getSelectedAge() {
+                for (const radio of ageRadios) {
+                    if (radio.checked) return radio.value;
+                }
+                return 'adult';
+            }
+            function setAgeDisabled(disabled) {
+                const labels = ageSelector.querySelectorAll('label');
+                labels.forEach(label => {
+                    if (disabled) label.classList.add('disabled');
+                    else label.classList.remove('disabled');
+                });
+                ageRadios.forEach(r => r.disabled = disabled);
+            }
+
+            // ---------- 渲染网格 ----------
+            function renderGrid(numbers) {
+                gridEl.innerHTML = '';
+                cellElements = [];
+                for (let i = 0; i < 25; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.index = i;
+                    if (numbers) {
+                        cell.textContent = numbers[i];
+                        cell.dataset.number = numbers[i];
+                        cell.classList.remove('placeholder');
+                    } else {
+                        cell.textContent = '?';
+                        cell.dataset.number = '';
+                        cell.classList.add('placeholder');
+                    }
+                    cell.classList.add('inactive');
+                    gridEl.appendChild(cell);
+                    cellElements.push(cell);
+                }
+            }
+
+            function updateNextNumber() {
+                if (gameActive && !isFinished) {
+                    nextNumberEl.textContent = currentNumber;
+                } else if (isFinished) {
+                    nextNumberEl.textContent = '✓';
+                } else {
+                    nextNumberEl.textContent = '—';
+                }
+            }
+
+            // ---------- 计时器 ----------
+            function startTimer() {
+                if (timerInterval) clearInterval(timerInterval);
+                startTime = performance.now();
+                timerInterval = setInterval(() => {
+                    if (!gameActive) return;
+                    const now = performance.now();
+                    const diff = (now - startTime) / 1000;
+                    elapsedSeconds = diff;
+                    timerDisplay.textContent = diff.toFixed(1);
+                }, 100);
+            }
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+            function resetTimer() {
+                stopTimer();
+                timerDisplay.textContent = '00.0';
+                elapsedSeconds = 0;
+                startTime = null;
+            }
+
+            // ---------- 评价系统 ----------
+            function getRank(seconds, ageGroup) {
+                let level = '';
+                if (ageGroup === 'child') {
+                    if (seconds <= 18) level = 'legendary';
+                    else if (seconds <= 22) level = 'elite';
+                    else if (seconds <= 28) level = 'excellent';
+                    else if (seconds <= 35) level = 'good';
+                    else if (seconds <= 45) level = 'ok';
+                    else level = 'poor';
+                } else if (ageGroup === 'teen') {
+                    if (seconds <= 14) level = 'legendary';
+                    else if (seconds <= 17) level = 'elite';
+                    else if (seconds <= 20) level = 'excellent';
+                    else if (seconds <= 26) level = 'good';
+                    else if (seconds <= 35) level = 'ok';
+                    else level = 'poor';
+                } else {
+                    if (seconds <= 8) level = 'legendary';
+                    else if (seconds <= 12) level = 'elite';
+                    else if (seconds <= 16) level = 'excellent';
+                    else if (seconds <= 22) level = 'good';
+                    else if (seconds <= 30) level = 'ok';
+                    else level = 'poor';
+                }
+                return level;
+            }
+            function getRankDisplay(level) {
+                const map = {
+                    'legendary': {
+                        title: '🔥 夯爆了',
+                        desc: function() {
+                            const school = randomPick(tsinghuaPeking);
+                            return `您具有比肩 <span class="highlight">${school}</span> 学生的专注力水平！`;
+                        }
+                    },
+                    'elite': {
+                        title: '⭐ 顶尖路人王',
+                        desc: function() {
+                            const school = randomPick(huaWu);
+                            return `您具有比肩 <span class="highlight">${school}</span> 学生的专注力水平！`;
+                        }
+                    },
+                    'excellent': {
+                        title: '🏅 路人王',
+                        desc: function() {
+                            const school = randomPick(other985);
+                            return `您具有比肩 <span class="highlight">${school}</span> 学生的专注力水平！`;
+                        }
+                    },
+                    'good': {
+                        title: '👍 人上人',
+                        desc: function() {
+                            const school = randomPick(other211);
+                            return `您具有比肩 <span class="highlight">${school}</span> 学生的专注力水平！`;
+                        }
+                    },
+                    'ok': {
+                        title: '📖 NPC',
+                        desc: function() {
+                            return '你具有比肩 <span class="highlight">本科学生</span> 的专注力水平';
+                        }
+                    },
+                    'poor': {
+                        title: '⚠️ 拉完了',
+                        desc: function() {
+                            return '拉完了，短视频刷多了，趁早找个电子厂上班吧 💼';
+                        }
+                    }
+                };
+                return map[level] || map['ok'];
+            }
+
+            function showResult(seconds, ageGroup) {
+                const level = getRank(seconds, ageGroup);
+                const info = getRankDisplay(level);
+                modalTitle.textContent = info.title;
+                modalTime.textContent = seconds.toFixed(1);
+                modalDesc.innerHTML = info.desc();
+                modalOverlay.classList.add('show');
+            }
+
+            // ---------- 重置游戏（完全清理） ----------
+            function resetGameFull() {
+                stopTimer();
+                resetTimer();
+                gameActive = false;
+                isFinished = false;
+                currentNumber = 1;
+                renderGrid(null);
+                cellElements.forEach(cell => cell.classList.add('inactive'));
+                nextNumberEl.textContent = '—';
+                startBtn.textContent = '▶ 开始游戏';
+                setAgeDisabled(false);
+                // 关闭任何可能打开的弹窗
+                modalOverlay.classList.remove('show');
+                introModal.classList.remove('show');
+            }
+
+            // ---------- 结束游戏 ----------
+            function finishGame() {
+                if (isFinished) return;
+                gameActive = false;
+                isFinished = true;
+                stopTimer();
+                const finalTime = elapsedSeconds;
+                const age = getSelectedAge();
+                showResult(finalTime, age);
+                startBtn.textContent = '⟳ 重新开始';
+                nextNumberEl.textContent = '✓';
+                cellElements.forEach(cell => cell.classList.add('inactive'));
+                setAgeDisabled(false);
+            }
+
+            // ---------- 开始新游戏 ----------
+            function startNewGame() {
+                // 关闭成绩弹窗
+                modalOverlay.classList.remove('show');
+                setAgeDisabled(true);
+                selectedAge = getSelectedAge();
+
+                stopTimer();
+                resetTimer();
+
+                const arr = createNumberArray();
+                shuffleArray(arr);
+                numbersArray = arr;
+
+                renderGrid(numbersArray);
+
+                currentNumber = 1;
+                isFinished = false;
+                gameActive = true;
+
+                cellElements.forEach((cell, idx) => {
+                    cell.classList.remove('placeholder', 'click-flash');
+                    cell.classList.remove('inactive');
+                    cell.dataset.number = numbersArray[idx];
+                    cell.textContent = numbersArray[idx];
+                });
+
+                updateNextNumber();
+                startTimer();
+                startBtn.textContent = '⟳ 重新开始';
+            }
+
+            // ---------- 切换页面 ----------
+            function goToMain() {
+                // 停止一切游戏进程，重置状态
+                resetGameFull();
+                // 隐藏游戏容器，显示主页
+                gameContainer.classList.remove('active');
+                mainContainer.classList.add('active');
+                // 关闭可能打开的弹窗
+                modalOverlay.classList.remove('show');
+                introModal.classList.remove('show');
+            }
+
+            function goToGame() {
+                mainContainer.classList.remove('active');
+                gameContainer.classList.add('active');
+                // 进入游戏时，重置为未开始状态（显示占位）
+                resetGameFull();
+            }
+
+            // ---------- 网格点击 ----------
+            function onGridClick(e) {
+                const cell = e.target.closest('.cell');
+                if (!cell) return;
+                if (!gameActive || isFinished) return;
+                if (cell.classList.contains('inactive')) return;
+                if (cell.classList.contains('placeholder')) return;
+
+                const number = parseInt(cell.dataset.number, 10);
+                if (isNaN(number)) return;
+
+                if (number === currentNumber) {
+                    cell.classList.add('click-flash');
+                    setTimeout(() => {
+                        cell.classList.remove('click-flash');
+                    }, 200);
+
+                    currentNumber++;
+                    updateNextNumber();
+
+                    if (currentNumber > 25) {
+                        finishGame();
+                    }
+                }
+            }
+
+            // ---------- 初始化 ----------
+            function init() {
+                // 主页按钮
+                goGameBtn.addEventListener('click', goToGame);
+                showIntroBtn.addEventListener('click', function() {
+                    introModal.classList.add('show');
+                });
+                // 返回主页按钮（两个）
+                backHomeBtn.addEventListener('click', goToMain);
+                backHomeBtn2.addEventListener('click', goToMain);
+
+                // 游戏内开始按钮
+                startBtn.addEventListener('click', function() {
+                    if (gameActive && !isFinished) {
+                        // 如果游戏进行中，点击重新开始会触发startNewGame（重置并开始）
+                        // 但我们已经用startNewGame处理
+                    }
+                    startNewGame();
+                });
+
+                // 年龄切换
+                ageRadios.forEach(radio => {
+                    radio.addEventListener('change', function() {
+                        const labels = ageSelector.querySelectorAll('label');
+                        labels.forEach((label, idx) => {
+                            label.classList.toggle('active-option', idx === Array.from(ageRadios).indexOf(radio));
+                        });
+                    });
+                });
+
+                // 成绩弹窗确认
+                modalConfirm.addEventListener('click', function() {
+                    modalOverlay.classList.remove('show');
+                });
+                modalOverlay.addEventListener('click', function(e) {
+                    if (e.target === modalOverlay) {
+                        modalOverlay.classList.remove('show');
+                    }
+                });
+
+                // 介绍弹窗确认
+                introConfirm.addEventListener('click', function() {
+                    introModal.classList.remove('show');
+                });
+                introModal.addEventListener('click', function(e) {
+                    if (e.target === introModal) {
+                        introModal.classList.remove('show');
+                    }
+                });
+
+                // 网格点击
+                gridEl.addEventListener('click', onGridClick);
+
+                // 初始状态：主页显示，游戏隐藏
+                mainContainer.classList.add('active');
+                gameContainer.classList.remove('active');
+                resetGameFull();
+
+                // 默认选中成年人
+                const adultRadio = document.querySelector('input[value="adult"]');
+                if (adultRadio) adultRadio.checked = true;
+                const labels = ageSelector.querySelectorAll('label');
+                labels.forEach((label, idx) => {
+                    label.classList.toggle('active-option', idx === 2);
+                });
+
+                // 页面加载后自动弹出介绍弹窗
+                window.addEventListener('load', function() {
+                    introModal.classList.add('show');
+                });
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
